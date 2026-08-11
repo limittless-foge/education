@@ -1,0 +1,321 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TutorCross - Leaderboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .leaderboard-layout {
+            max-width: 900px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 25px 35px;
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--card-shadow);
+        }
+        .leaderboard-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .podium-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 15px;
+            margin: 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .podium-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            backdrop-filter: blur(16px);
+            position: relative;
+            box-shadow: var(--card-shadow);
+        }
+        .podium-card.first {
+            height: 240px;
+            border-color: #fbbf24;
+            background: linear-gradient(180deg, rgba(251, 191, 36, 0.05) 0%, var(--bg-card) 100%);
+            z-index: 2;
+        }
+        .podium-card.second {
+            height: 200px;
+            border-color: #94a3b8;
+            background: linear-gradient(180deg, rgba(148, 163, 184, 0.05) 0%, var(--bg-card) 100%);
+        }
+        .podium-card.third {
+            height: 180px;
+            border-color: #b45309;
+            background: linear-gradient(180deg, rgba(180, 83, 9, 0.05) 0%, var(--bg-card) 100%);
+        }
+        .crown-icon {
+            font-size: 2.2rem;
+            position: absolute;
+            top: -25px;
+        }
+        .crown-icon.gold { color: #fbbf24; }
+        .crown-icon.silver { color: #94a3b8; }
+        .crown-icon.bronze { color: #b45309; }
+        
+        .podium-rank {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #000;
+        }
+        .podium-rank.gold { background: #fbbf24; }
+        .podium-rank.silver { background: #94a3b8; }
+        .podium-rank.bronze { background: #b45309; }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            margin-top: 10px;
+        }
+        .leaderboard-table th {
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: left;
+        }
+        .leaderboard-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+        .leaderboard-row td {
+            padding: 18px 20px;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .leaderboard-row td:first-child {
+            border-left: 1px solid var(--border-color);
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+            font-weight: 700;
+            width: 80px;
+        }
+        .leaderboard-row td:last-child {
+            border-right: 1px solid var(--border-color);
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        .leaderboard-row.current-user-row {
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.03);
+        }
+        .leaderboard-row.current-user-row td {
+            border-top-color: rgba(251, 191, 36, 0.3);
+            border-bottom-color: rgba(251, 191, 36, 0.3);
+        }
+        .leaderboard-row.current-user-row td:first-child {
+            border-left-color: rgba(251, 191, 36, 0.3);
+        }
+        .leaderboard-row.current-user-row td:last-child {
+            border-right-color: rgba(251, 191, 36, 0.3);
+        }
+        
+        .user-rank-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .user-rank-badge.top-rank {
+            background: rgba(251, 191, 36, 0.1);
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+        .back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+            align-self: flex-start;
+        }
+        .back-nav:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="leaderboard-layout">
+        <!-- Back Navigation -->
+        <a href="{% url 'dashboard' %}" class="back-nav">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+        </a>
+
+        <!-- Header -->
+        <header class="leaderboard-header">
+            <div>
+                <h1>Global Leaderboard</h1>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 5px;">
+                    Ranking the top TutorCross learners based on total XP
+                </p>
+            </div>
+            <div>
+                <div class="user-rank-badge {% if user_rank <= 3 %}top-rank{% endif %}">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>Your Rank: #{{ user_rank }}</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Podium Section (Top 3 Users) -->
+        {% if rankings|length >= 1 %}
+            <section class="podium-container">
+                <!-- 2nd Place -->
+                {% if rankings|length >= 2 %}
+                    {% with second_user=rankings.1 %}
+                        <div class="podium-card second">
+                            <div class="crown-icon silver"><i class="fa-solid fa-crown"></i></div>
+                            <div class="podium-rank silver">2</div>
+                            <span style="font-weight: 600; font-size: 1.1rem; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ second_user.user.username }}
+                            </span>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Lvl {{ second_user.level }}</span>
+                            <span style="font-weight: 700; color: #94a3b8; font-size: 1.05rem;">{{ second_user.xp_points }} XP</span>
+                        </div>
+                    {% endwith %}
+                {% endif %}
+
+                <!-- 1st Place -->
+                {% with first_user=rankings.0 %}
+                    <div class="podium-card first">
+                        <div class="crown-icon gold"><i class="fa-solid fa-crown"></i></div>
+                        <div class="podium-rank gold">1</div>
+                        <span style="font-weight: 700; font-size: 1.25rem; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 5px;">
+                            {{ first_user.user.username }}
+                        </span>
+                        <span style="font-size: 0.85rem; color: var(--text-secondary);">Lvl {{ first_user.level }}</span>
+                        <span style="font-weight: 800; color: #fbbf24; font-size: 1.2rem; margin-top: 5px;">{{ first_user.xp_points }} XP</span>
+                    </div>
+                {% endwith %}
+
+                <!-- 3rd Place -->
+                {% if rankings|length >= 3 %}
+                    {% with third_user=rankings.2 %}
+                        <div class="podium-card third">
+                            <div class="crown-icon bronze"><i class="fa-solid fa-crown"></i></div>
+                            <div class="podium-rank bronze">3</div>
+                            <span style="font-weight: 600; font-size: 1.05rem; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                {{ third_user.user.username }}
+                            </span>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Lvl {{ third_user.level }}</span>
+                            <span style="font-weight: 700; color: #b45309; font-size: 1rem;">{{ third_user.xp_points }} XP</span>
+                        </div>
+                    {% endwith %}
+                {% endif %}
+            </section>
+        {% endif %}
+
+        <!-- Rankings Table (Ranks 4-10) -->
+        <section>
+            {% if rankings|length > 3 %}
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Student</th>
+                            <th>Level</th>
+                            <th>Total XP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rank_user in rankings %}
+                            {% if forloop.counter > 3 %}
+                                <tr class="leaderboard-row {% if rank_user.user == request.user %}current-user-row{% endif %}">
+                                    <td>#{{ forloop.counter }}</td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <i class="fa-solid fa-user-graduate" style="color: var(--text-secondary);"></i>
+                                            <span style="font-weight: 500;">
+                                                {{ rank_user.user.username }}
+                                                {% if rank_user.user == request.user %}
+                                                    <span style="font-size: 0.75rem; color: #fbbf24; font-weight: 600; margin-left: 5px;">(You)</span>
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>Lvl {{ rank_user.level }}</td>
+                                    <td>{{ rank_user.xp_points }} XP</td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% elif rankings|length <= 3 and rankings|length > 0 %}
+                <div class="auth-card" style="text-align: center; padding: 30px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-circle-info" style="color: var(--accent-color);"></i>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Ranks below the podium will be listed here as more students join.
+                    </p>
+                </div>
+            {% else %}
+                <div class="auth-card" style="text-align: center; padding: 50px; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                    <i class="fa-solid fa-ranking-star" style="font-size: 3rem; color: var(--text-secondary);"></i>
+                    <h3>No Rankings Yet</h3>
+                    <p style="color: var(--text-secondary);">Earn XP points by completing quizzes to top the leaderboard!</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

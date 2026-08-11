@@ -1,0 +1,357 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TutorCross - Chapter Locked</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .locked-layout {
+            max-width: 650px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        .locked-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 40px 30px;
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .lock-icon-container {
+            width: 80px;
+            height: 80px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid rgba(239, 68, 68, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            color: var(--error-color);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(239, 68, 68, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(239, 68, 68, 0.2); }
+        }
+        .locked-card h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .locked-card p.sub {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            max-width: 480px;
+            line-height: 1.6;
+        }
+        .payment-instructions {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .payment-instructions h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 4px;
+        }
+        .step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+        .step-num {
+            background: var(--accent-color);
+            color: white;
+            font-weight: 700;
+            font-size: 0.75rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .telegram-badge {
+            background: #229ED9;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 4px;
+        }
+        .status-box {
+            width: 100%;
+            padding: 18px;
+            border-radius: 16px;
+            text-align: left;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border: 1px solid transparent;
+        }
+        .status-box.pending {
+            background: rgba(245, 158, 11, 0.08);
+            border-color: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        .status-box.rejected {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.2);
+            color: var(--error-color);
+        }
+        .status-box h4 {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        .payment-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+        }
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-wrapper label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .input-wrapper input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-wrapper input[type="text"]:focus {
+            border-color: var(--accent-color);
+        }
+        .input-wrapper input[type="file"] {
+            display: none;
+        }
+        .file-upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .file-upload-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--text-primary);
+        }
+        .file-name-preview {
+            font-size: 0.8rem;
+            color: var(--success-color);
+            margin-top: 4px;
+            font-weight: 500;
+            display: none;
+        }
+        .back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+            align-self: flex-start;
+        }
+        .back-nav:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="locked-layout">
+        <!-- Back Navigation -->
+        <a href="{% url 'subject_detail' chapter.subject.id %}" class="back-nav">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Course Syllabus</span>
+        </a>
+
+        {% if messages %}
+            <div class="messages-container" style="display: flex; flex-direction: column; gap: 10px;">
+                {% for message in messages %}
+                    <div class="toast show {% if message.tags %}{{ message.tags }}{% endif %}" style="position: static; transform: none; opacity: 1; width: 100%; border-radius: 12px;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="locked-card">
+            <div class="lock-icon-container">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h1>Syllabus Unit Locked</h1>
+            <p class="sub">Chapter 1 of every subject is free to explore. To unlock Chapter 2 and beyond, you must become a VIP subscriber or verify your payment slip transaction.</p>
+
+            <!-- Payment instructions -->
+            <div class="payment-instructions">
+                <h3>VIP Access Instructions</h3>
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <div>
+                        Join our payment channel or contact our Telegram bot
+                        <a href="https://t.me/TutorCrossPaymentBot" target="_blank" class="telegram-badge">
+                            <i class="fa-brands fa-telegram"></i> @TutorCrossPaymentBot
+                        </a> to send VIP subscription payment.
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <div>Copy your transaction reference username or reference code.</div>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <div>Submit your transaction details and upload a screenshot of your payment slip below to unlock lifetime access.</div>
+                </div>
+            </div>
+
+            <!-- Existing Verification Request Status -->
+            {% if pending_payment %}
+                <div class="status-box pending">
+                    <h4><i class="fa-solid fa-circle-notch fa-spin"></i> Verification Request Pending</h4>
+                    <p>We are currently reviewing request with Telegram ref: <strong>{{ pending_payment.reference_number }}</strong> (submitted {{ pending_payment.created_at|timesince }} ago). Your account will be upgraded immediately once verified.</p>
+                </div>
+            {% endif %}
+
+            {% if rejected_payment and not pending_payment %}
+                <div class="status-box rejected">
+                    <h4><i class="fa-solid fa-triangle-exclamation"></i> Previous Verification Request Rejected</h4>
+                    <p>Your previous reference <strong>{{ rejected_payment.reference_number }}</strong> was rejected. Please review your screenshot/reference details and submit again.</p>
+                </div>
+            {% endif %}
+
+            <!-- Submission Form -->
+            {% if not pending_payment %}
+                <form action="{% url 'submit_payment' %}" method="POST" enctype="multipart/form-data" class="payment-form">
+                    {% csrf_token %}
+                    
+                    <div class="input-wrapper">
+                        <label for="reference_number"><i class="fa-solid fa-hashtag"></i> Telegram Username or Tx Reference</label>
+                        <input type="text" id="reference_number" name="reference_number" placeholder="e.g. @john_doe or TX-992831" required>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <label for="amount"><i class="fa-solid fa-dollar-sign"></i> Amount Paid ($)</label>
+                        <input type="text" id="amount" name="amount" placeholder="e.g. 9.99" value="9.99" required>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <label><i class="fa-solid fa-image"></i> Payment Slip Screenshot</label>
+                        <label for="screenshot" class="file-upload-btn" id="uploadBtnLabel">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span id="uploadText">Choose Image / PDF</span>
+                        </label>
+                        <input type="file" id="screenshot" name="screenshot" accept="image/*,application/pdf" required onchange="handleFileChange(this)">
+                        <div class="file-name-preview" id="fileNamePreview">No file chosen</div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" style="width: 100%; border: none; height: 50px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 0.95rem;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Submit Verification</span>
+                    </button>
+                </form>
+            {% else %}
+                <div style="width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                    <button disabled class="submit-btn" style="width: 100%; border: none; height: 50px; border-radius: 12px; opacity: 0.6; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 0.95rem; cursor: not-allowed;">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Awaiting Verification Review</span>
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function handleFileChange(input) {
+            const preview = document.getElementById('fileNamePreview');
+            const uploadBtnLabel = document.getElementById('uploadBtnLabel');
+            const uploadText = document.getElementById('uploadText');
+            
+            if (input.files && input.files[0]) {
+                const fileName = input.files[0].name;
+                preview.textContent = `Selected: ${fileName}`;
+                preview.style.display = 'block';
+                uploadBtnLabel.style.borderColor = 'var(--success-color)';
+                uploadBtnLabel.style.background = 'rgba(16, 185, 129, 0.03)';
+                uploadText.textContent = 'Change Selected File';
+            } else {
+                preview.style.display = 'none';
+                uploadBtnLabel.style.borderColor = 'var(--border-color)';
+                uploadBtnLabel.style.background = 'rgba(255, 255, 255, 0.03)';
+                uploadText.textContent = 'Choose Image / PDF';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TutorCross - Student Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        /* Dashboard custom visual overrides */
+        .dashboard-layout {
+            max-width: 1050px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 25px 35px;
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--card-shadow);
+        }
+        .user-welcome h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .user-welcome p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        .subject-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            backdrop-filter: blur(16px);
+            transition: all 0.3s ease;
+            box-shadow: var(--card-shadow);
+        }
+        .subject-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.15);
+        }
+        .subject-card h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .subject-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+        .chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .chapter-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+        .chapter-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .chapter-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .chapter-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .chapter-meta a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .chapter-meta a:hover {
+            color: #a855f7;
+        }
+        .vip-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="dashboard-layout">
+        <!-- Header Section -->
+        <header class="header-section">
+            <div class="user-welcome">
+                <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
+                <p style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                    {% if user.is_vip %}
+                        <span class="vip-badge"><i class="fa-solid fa-crown"></i> VIP Student</span>
+                    {% endif %}
+                    <span>School: {{ user.school_name|default:"TutorCross" }}</span>
+                    <span>|</span>
+                    <span>Age: {{ user.age|default:"N/A" }}</span>
+                    <span>|</span>
+                    <span style="color: var(--accent-color); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: rgba(99, 102, 241, 0.08); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(99, 102, 241, 0.2);"><i class="fa-solid fa-bolt"></i> Lvl {{ progress.level }} ({{ progress.xp_points }} XP)</span>
+                    <span>|</span>
+                    <span style="color: #f97316; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: rgba(249, 115, 22, 0.08); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(249, 115, 22, 0.2);"><i class="fa-solid fa-fire" style="color: #f97316; filter: drop-shadow(0 0 3px #f97316);"></i> {{ progress.streak_days }} Day Streak</span>
+                </p>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <a href="{% url 'profile' %}" class="action-link secondary" style="text-decoration: none; padding: 12px 20px; display: inline-flex; align-items: center; gap: 6px; border-radius: 12px;">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                    <span>My Profile</span>
+                </a>
+                <a href="{% url 'leaderboard' %}" class="action-link secondary" style="text-decoration: none; padding: 12px 20px; display: inline-flex; align-items: center; gap: 6px; border-radius: 12px;">
+                    <i class="fa-solid fa-ranking-star"></i>
+                    <span>Leaderboard</span>
+                </a>
+                <a href="{% url 'logout' %}" class="logout-btn" style="text-decoration: none; padding: 12px 20px; display: inline-flex; align-items: center; gap: 6px; border-radius: 12px;">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>Log Out</span>
+                </a>
+            </div>
+        </header>
+
+        {% if messages %}
+            <div class="messages-container" style="display: flex; flex-direction: column; gap: 10px;">
+                {% for message in messages %}
+                    <div class="toast show {% if message.tags %}{{ message.tags }}{% endif %}" style="position: static; transform: none; opacity: 1; width: 100%; border-radius: 12px;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Search and Filtering Form -->
+        <section style="margin: 20px 0;">
+            <form method="GET" action="{% url 'dashboard' %}" style="display: flex; gap: 15px; width: 100%;">
+                <div style="position: relative; flex: 1; display: flex; align-items: center;">
+                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 20px; color: var(--text-secondary); font-size: 1.1rem;"></i>
+                    <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search courses, modules, or key concepts (e.g. Python, Django, SQL)..." 
+                           style="width: 100%; padding: 18px 20px 18px 55px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; color: var(--text-primary); font-size: 1rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-shadow: var(--card-shadow);"
+                           onfocus="this.style.borderColor='var(--accent-color)'"
+                           onblur="this.style.borderColor='var(--border-color)'">
+                </div>
+                {% if q %}
+                    <a href="{% url 'dashboard' %}" class="action-link secondary" style="text-decoration: none; padding: 15px 25px; display: inline-flex; align-items: center; justify-content: center; border-radius: 16px; font-weight: 600; font-size: 0.95rem; height: 58px; box-sizing: border-box;">
+                        Clear
+                    </a>
+                {% endif %}
+                <button type="submit" class="submit-btn" style="padding: 0 30px; border-radius: 16px; font-weight: 600; font-size: 0.95rem; height: 58px; border: none; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-filter"></i>
+                    <span>Search</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Subjects Grid Section -->
+        <section>
+            <h2 style="font-size: 1.6rem; margin-bottom: 20px;"><i class="fa-solid fa-book-open" style="margin-right: 8px; color: var(--accent-color)"></i> Available Subjects</h2>
+            {% if subjects %}
+                <div class="subject-grid">
+                    {% for subject in subjects %}
+                        <div class="subject-card">
+                            <div>
+                                <a href="{% url 'subject_detail' subject.id %}" style="text-decoration: none; color: inherit;">
+                                    <h2 style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                                        <span>{{ subject.title }}</span>
+                                        <i class="fa-solid fa-chevron-right" style="font-size: 0.85rem; color: var(--accent-color);"></i>
+                                    </h2>
+                                </a>
+                                <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-secondary);">{{ subject.description }}</p>
+                            </div>
+                            
+                            <!-- Chapter placeholder content -->
+                            <div class="chapter-list">
+                                <h4 style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 5px;">Chapters Preview:</h4>
+                                {% if subject.chapters.all %}
+                                    {% for chapter in subject.chapters.all|slice:":3" %}
+                                        <div class="chapter-item">
+                                            <span class="chapter-title">
+                                                {{ chapter.order_number }}. {{ chapter.title }}
+                                                {% if chapter.id in completed_chapter_ids %}
+                                                    <i class="fa-solid fa-circle-check" style="color: var(--success-color); margin-left: 5px;" title="Completed"></i>
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    {% endfor %}
+                                    {% if subject.chapters.all|length > 3 %}
+                                        <p style="font-size: 0.8rem; font-style: italic; color: var(--text-secondary); text-align: right;">+{{ subject.chapters.all|length|add:"-3" }} more chapters</p>
+                                    {% endif %}
+                                {% else %}
+                                    <p style="font-size: 0.8rem; font-style: italic; color: var(--text-secondary);">No chapters uploaded yet.</p>
+                                {% endif %}
+                            </div>
+
+                            <div style="margin-top: auto; padding-top: 15px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
+                                <a href="{% url 'subject_detail' subject.id %}" style="text-decoration: none; font-size: 0.85rem; font-weight: 600; color: var(--accent-color); display: flex; align-items: center; gap: 5px;">
+                                    <span>View Syllabus</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {% if q %}
+                    <div class="auth-card" style="text-align: center; padding: 50px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;">
+                        <i class="fa-solid fa-magnifying-glass-minus" style="font-size: 3rem; color: var(--text-secondary);"></i>
+                        <h3>No Courses Match Your Search</h3>
+                        <p style="color: var(--text-secondary); max-width: 450px; line-height: 1.6;">
+                            We couldn't find any subjects or chapters matching <strong>"{{ q }}"</strong>. Try checking your spelling or search for general keywords.
+                        </p>
+                        <a href="{% url 'dashboard' %}" class="submit-btn" style="text-decoration: none; padding: 12px 30px; margin-top: 5px;">
+                            View All Courses
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="auth-card" style="text-align: center; padding: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: var(--text-secondary);"></i>
+                        <h3>No Subjects Available</h3>
+                        <p style="color: var(--text-secondary);">Ask your tutor or admin to add subjects directly from the admin dashboard.</p>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

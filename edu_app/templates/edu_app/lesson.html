@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TutorCross - Lesson: {{ chapter.title }}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .lesson-layout {
+            max-width: 850px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        .lesson-header-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 35px;
+            border-radius: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--card-shadow);
+        }
+        .lesson-header-card h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+        .reading-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 45px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--card-shadow);
+            line-height: 1.8;
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* Typography overrides inside the reading container to look premium */
+        .reading-container p {
+            margin-bottom: 24px;
+        }
+        .reading-container h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+        .reading-container h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        .reading-container ul, .reading-container ol {
+            margin-bottom: 24px;
+            padding-left: 25px;
+        }
+        .reading-container li {
+            margin-bottom: 8px;
+        }
+        .reading-container code {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 3px 6px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            color: #fbbf24;
+        }
+        .reading-container pre {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+        .reading-container pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+        .reading-container blockquote {
+            border-left: 4px solid var(--accent-color);
+            background: rgba(99, 102, 241, 0.03);
+            padding: 15px 25px;
+            margin-bottom: 24px;
+            border-radius: 0 12px 12px 0;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+        
+        .cta-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            border: 1px solid var(--border-color);
+            padding: 35px;
+            border-radius: 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+            align-self: flex-start;
+        }
+        .back-nav:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="lesson-layout">
+        <!-- Back Navigation -->
+        <a href="{% url 'subject_detail' chapter.subject.id %}" class="back-nav">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Subject Syllabus</span>
+        </a>
+
+        <!-- Lesson Header Card -->
+        <header class="lesson-header-card">
+            <span style="font-size: 0.85rem; color: var(--accent-color); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                Syllabus Unit {{ chapter.order_number }}
+            </span>
+            <h1>{{ chapter.title }}</h1>
+        </header>
+
+        <!-- Reading Content -->
+        <main class="reading-container">
+            {% if chapter.content %}
+                {{ chapter.content|safe }}
+            {% else %}
+                <div style="text-align: center; padding: 40px; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                    <i class="fa-solid fa-book-open-reader" style="font-size: 3rem; color: var(--text-secondary);"></i>
+                    <h3>Study Material Pending</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem; max-width: 500px; line-height: 1.6;">
+                        Study notes for this chapter unit are currently being finalized by the instructor. You can check back shortly or proceed directly to test your knowledge!
+                    </p>
+                </div>
+            {% endif %}
+        </main>
+
+        <!-- Call-to-action Section -->
+        <section class="cta-card">
+            <h3 style="font-size: 1.25rem; font-weight: 700;">Ready to test your comprehension?</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 500px; line-height: 1.6;">
+                Take the unit quiz to challenge yourself, earn XP points, level up, and unlock achievements!
+            </p>
+            <a href="{% url 'chapter_quiz' chapter.id %}" class="submit-btn" style="text-decoration: none; padding: 16px 40px; margin-top: 5px;">
+                <span>Take Chapter Quiz</span>
+                <i class="fa-solid fa-graduation-cap"></i>
+            </a>
+        </section>
+    </div>
+</body>
+</html>

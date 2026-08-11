@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TutorCross - Sign In</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Logo / Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Tutor<span>Cross</span></span>
+            </div>
+            <p class="tagline">Sign in to your learning dashboard</p>
+        </header>
+
+        <!-- Main Card -->
+        <main class="auth-card">
+            
+            <!-- Tab Toggle -->
+            <div class="tabs-container" id="tabsContainer">
+                <a href="{% url 'login' %}" class="tab-btn active" style="text-decoration: none; text-align: center; display: block; line-height: 24px;">Sign In</a>
+                <a href="{% url 'register' %}" class="tab-btn" style="text-decoration: none; text-align: center; display: block; line-height: 24px;">Create Account</a>
+            </div>
+
+            <!-- Messages/Alerts -->
+            {% if messages %}
+                <div class="messages-container" style="display: flex; flex-direction: column; gap: 8px;">
+                    {% for message in messages %}
+                        <div class="toast show {% if 'error' in message.tags %}error{% else %}success{% endif %}" style="position: static; transform: none; opacity: 1; width: 100%; border-radius: 12px; margin-bottom: 5px;">
+                            <i class="fa-solid {% if 'error' in message.tags %}fa-circle-xmark{% else %}fa-circle-check{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Login Form (Standard Django POST) -->
+            <div class="form-container" id="loginFormContainer">
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <label for="id_username"><i class="fa-solid fa-user"></i> Username</label>
+                        <input type="text" name="username" autofocus maxlength="150" required id="id_username" placeholder="e.g. admin">
+                    </div>
+                    <div class="input-group">
+                        <label for="id_password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" name="password" required id="id_password" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <span>Sign In</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="divider" style="margin-top: 15px;"></div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); text-align: center;">
+                Need an account? <a href="{% url 'register' %}" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">Create one here</a>.
+            </p>
+
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSphere - Foundational Onboarding</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Logo / Header -->
+        <header class="app-header" id="appHeader">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Edu<span>Sphere</span></span>
+            </div>
+            <p class="tagline">Empowering the next generation of learners</p>
+        </header>
+
+        <!-- Main Card -->
+        <main class="auth-card">
+            
+            <!-- Tab Toggle -->
+            <div class="tabs-container" id="tabsContainer">
+                <button class="tab-btn active" id="tabLogin" onclick="switchMode('login')">Sign In</button>
+                <button class="tab-btn" id="tabRegister" onclick="switchMode('register')">Create Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <div class="form-container" id="loginFormContainer">
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="input-group">
+                        <label for="loginUsername"><i class="fa-solid fa-user"></i> Username or Email</label>
+                        <input type="text" id="loginUsername" placeholder="e.g. johndoe" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="loginPassword"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="submit-btn" id="loginSubmitBtn">
+                        <span>Sign In</span>
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Register Form -->
+            <div class="form-container hidden" id="registerFormContainer">
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="regUsername"><i class="fa-solid fa-user"></i> Username</label>
+                            <input type="text" id="regUsername" placeholder="johndoe" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="regName"><i class="fa-solid fa-address-card"></i> Full Name</label>
+                            <input type="text" id="regName" placeholder="John Doe" required>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="regAge"><i class="fa-solid fa-calendar-days"></i> Age</label>
+                            <input type="number" id="regAge" min="1" placeholder="18" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="regSchool"><i class="fa-solid fa-school"></i> School / Institution</label>
+                            <input type="text" id="regSchool" placeholder="Stanford University" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="regPassword"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="regPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="submit-btn" id="registerSubmitBtn">
+                        <span>Create Account</span>
+                        <i class="fa-solid fa-user-plus"></i>
+                    </button>
+                </form>
+            </div>
+
+
+
+            <!-- Dashboard / Onboarded State (Hidden initially) -->
+            <div class="dashboard-container hidden" id="dashboardContainer">
+                <div class="success-header">
+                    <div class="success-badge">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h2>Successfully Logged In!</h2>
+                    <p>Onboarding profile validated and authorized.</p>
+                </div>
+                
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Full Name</span>
+                        <span class="detail-value" id="profileName">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Username</span>
+                        <span class="detail-value" id="profileUsername">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Age</span>
+                        <span class="detail-value" id="profileAge">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">School / Institution</span>
+                        <span class="detail-value" id="profileSchool">-</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Auth Method</span>
+                        <span class="detail-value" id="profileAuth">-</span>
+                    </div>
+                </div>
+
+                <div class="token-container">
+                    <span class="token-label">Authentication Token (Session Storage)</span>
+                    <div class="token-box">
+                        <code id="profileToken">none</code>
+                        <button onclick="copyToken()" title="Copy Token" class="copy-btn"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                </div>
+
+                <div class="dashboard-actions">
+                    <button class="next-btn" onclick="goToNextModule()">
+                        <span>Proceed to Next Module</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <i class="fa-solid fa-power-off"></i>
+                        <span>Log Out</span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+
+
+        <!-- Toast Notifications -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <!-- Application Script -->
+    <script src="{% static 'app.js' %}"></script>
+</body>
+</html>
